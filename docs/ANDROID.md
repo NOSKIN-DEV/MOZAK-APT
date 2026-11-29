@@ -55,6 +55,12 @@ En modo producción las cuentas de demostración no existen (solo en `npm run de
    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
    ```
+   Solo en el **modo A**, permite también `http`: en la etiqueta `<application` del mismo archivo, cambia `android:theme="@style/AppTheme">` por:
+   ```xml
+           android:theme="@style/AppTheme"
+           android:usesCleartextTraffic="true">
+   ```
+   En la prueba del 28-11-2026, `"cleartext": true` en `capacitor.config.json` no bastó: sin este atributo Android mostró *ERR_CLEARTEXT_NOT_PERMITTED*. Quítalo en el modo B.
 5. **Sincroniza y abre Android Studio:**
    ```
    npx cap sync android
@@ -98,5 +104,6 @@ Las cifras de Google Play se consultaron en la ayuda oficial de Play Console el 
 - **Google Play podría rechazar una app que solo muestra un sitio web.** No se ha verificado la política vigente. Si pasa, hay que evaluar alternativas (por ejemplo, una Trusted Web Activity), que no se han investigado.
 - **El APK de depuración no sirve para Play.** La tienda pide un paquete firmado (AAB) con una clave propia; guardar esa clave es responsabilidad del usuario y no se sube al repositorio.
 - **`appId` (`com.mozak.apt`)** identifica la aplicación para siempre en Play: cámbialo antes de publicar si quieres otro.
-- **Modo A**: `cleartext: true` permite tráfico sin cifrar. Úsalo solo para pruebas en tu red y vuelve a `false` en el modo B.
+- **Modo A**: `cleartext: true` y `android:usesCleartextTraffic="true"` permiten tráfico sin cifrar. Úsalos solo para pruebas en tu red; en el modo B vuelve `cleartext` a `false` y quita el atributo del manifiesto.
+- **Gradle y Java**: Gradle 8.14.3 no funciona con Java 25 (el JDK que traía Android Studio en el equipo del usuario el 28-11-2026). En *Settings → Build Tools → Gradle → Gradle JDK* hay que elegir un JDK 21.
 - No hay notificaciones, cuentas de consumidor ni modo sin conexión; quedan fuera del alcance.
