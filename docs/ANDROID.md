@@ -42,7 +42,7 @@ En modo producción las cuentas de demostración no existen (solo en `npm run de
 1. **Elige el modo y escribe la dirección** en `capacitor.config.json` (`server.url` y `server.cleartext`, según la tabla).
 2. **Instala Capacitor** (cambia `package.json`):
    ```
-   npm install @capacitor/core@8 @capacitor/android@8
+   npm install @capacitor/core@8 @capacitor/android@8 @capacitor/app@8
    npm install --save-dev @capacitor/cli@8
    ```
 3. **Crea el proyecto Android** (genera la carpeta `android/`):
@@ -106,4 +106,5 @@ Las cifras de Google Play se consultaron en la ayuda oficial de Play Console el 
 - **`appId` (`com.mozak.apt`)** identifica la aplicación para siempre en Play: cámbialo antes de publicar si quieres otro.
 - **Modo A**: `cleartext: true` y `android:usesCleartextTraffic="true"` permiten tráfico sin cifrar. Úsalos solo para pruebas en tu red; en el modo B vuelve `cleartext` a `false` y quita el atributo del manifiesto.
 - **Gradle y Java**: Gradle 8.14.3 no funciona con Java 25 (el JDK que traía Android Studio en el equipo del usuario el 28-11-2026). En *Settings → Build Tools → Gradle → Gradle JDK* hay que elegir un JDK 21.
+- **Botón «Atrás»**: sin el complemento `@capacitor/app`, el botón «Atrás» del teléfono cierra la app en vez de volver a la pantalla anterior (prueba del 28-11-2026). Con el complemento instalado se usa su manejo por defecto del botón; si aun así cierra la app, hay que escuchar el evento `backButton` y llamar a `history.back()`.
 - No hay notificaciones, cuentas de consumidor ni modo sin conexión; quedan fuera del alcance.
