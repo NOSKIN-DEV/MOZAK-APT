@@ -64,6 +64,15 @@ La aplicación quedará disponible en `http://localhost:3000`.
 > 2. Si en el futuro se actualiza Next.js y el bug ya está resuelto, se
 >    puede quitar `--webpack` de los scripts para volver a Turbopack.
 
+> **Nota sobre las pruebas en Windows (02-12-2026):** `package.json` fuerza
+> con `overrides` la versión WebAssembly de rollup (`@rollup/wasm-node`), que
+> Vitest usa por dentro. El control de aplicaciones de Windows (Smart App
+> Control) bloqueó el archivo nativo `rollup.win32-x64-msvc.node` instalado
+> el 02-12-2026, y `npm run test` fallaba con *«An Application
+> Control policy has blocked this file»*. La versión WebAssembly no usa
+> archivos nativos. Solo afecta a las pruebas: la build de Next.js no usa
+> rollup.
+
 ## Variables de entorno
 
 Copiar `.env.example` a `.env.local` y ajustar según corresponda:
