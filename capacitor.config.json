@@ -3,7 +3,7 @@
   "appName": "MOZAK",
   "webDir": "capacitor-www",
   "server": {
-    "url": "https://REEMPLAZAR-por-tu-proyecto.vercel.app",
+    "url": "https://mozak-apt.vercel.app",
     "cleartext": false
   }
 }

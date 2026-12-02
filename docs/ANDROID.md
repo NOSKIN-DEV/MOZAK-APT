@@ -1,6 +1,6 @@
 # Versión Android con Capacitor (HU-27 / MA-33)
 
-**Estado: preparada, sin compilar ni probar.** Esta rama deja la configuración de Capacitor y esta guía, al día con las Etapas 15 (perfiles) y 16 (mapa). Nadie ha generado todavía el APK ni lo ha instalado en un teléfono, así que todo lo que sigue puede requerir ajustes. La historia HU-27 sigue en «Por hacer» hasta que el usuario la ejecute y la confirme (ver [`DEFINITION-OF-DONE.md`](DEFINITION-OF-DONE.md)).
+**Estado:** el **modo A** (red local, http) se probó el 28-11-2026 en el teléfono del usuario: el APK se instaló y la prueba MTC_00330 dio OK, salvo la ubicación, que necesita https. El **modo B** queda configurado el 02-12-2026 con la web publicada en `https://mozak-apt.vercel.app` (Vercel + Neon, ver [`DESPLIEGUE.md`](DESPLIEGUE.md)), pendiente de compilar y probar. La historia HU-27 sigue en «Por hacer» hasta que el usuario lo confirme (ver [`DEFINITION-OF-DONE.md`](DEFINITION-OF-DONE.md)).
 
 ## Qué se construye
 
