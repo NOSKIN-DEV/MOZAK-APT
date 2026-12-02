@@ -45,6 +45,9 @@
     "vitest": "2.1.8",
     "prisma": "^6.16.0"
   },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.20.0"
+  },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   }
