@@ -64,6 +64,18 @@ describe("multimedia de eventos (afiche y video)", () => {
       },
     );
 
+    it("acepta una imagen subida por el organizador como imagen principal y como afiche (Etapa 17)", () => {
+      const uploaded = `/api/images/img-${"ab".repeat(16)}`;
+      expect(eventSchema.safeParse({ ...base, imageUrl: uploaded, posterImageUrl: uploaded }).success).toBe(true);
+    });
+
+    it.each(["/api/images/../admin", "/api/images/img-123", "javascript:alert(1)", "/media/x.svg"])(
+      "la imagen principal rechaza %j (solo URL http(s) o imagen subida)",
+      (url) => {
+        expect(eventSchema.safeParse({ ...base, imageUrl: url }).success).toBe(false);
+      },
+    );
+
     it("acepta null (el afiche y el video son opcionales)", () => {
       expect(eventSchema.safeParse({ ...base, posterImageUrl: null, videoUrl: null }).success).toBe(true);
     });

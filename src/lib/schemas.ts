@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isUploadedImageUrl } from "@/lib/images/image-policy";
 import { MAX_TEXT_LENGTH, codePointLength, hasControlChars } from "@/lib/sanitize";
 
 export const categorySchema = z.object({
@@ -37,6 +38,28 @@ const mediaUrl = z
   .string()
   .regex(/^(\/(?!\/)|https?:\/\/)\S+$/, "Debe ser una ruta local que empiece con '/' o una URL http(s)");
 
+/**
+ * Imagen principal del evento: una URL absoluta http(s) (como antes) o, desde la
+ * Etapa 17, la dirección interna de una imagen subida por el organizador
+ * (/api/images/img-…). Sin este caso, aprobar un evento con foto subida
+ * fallaba con «datos inválidos» (bug encontrado el 04-12-2026).
+ */
+function isAbsoluteHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && url.hostname !== "";
+  } catch {
+    return false;
+  }
+}
+
+const imageRef = z
+  .string()
+  .refine(
+    (value) => isUploadedImageUrl(value) || isAbsoluteHttpUrl(value),
+    "Debe ser una URL http(s) o una imagen subida a MOZAK",
+  );
+
 const isoDate = z.iso.date();
 const isoTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora inválida, formato esperado HH:mm");
 
@@ -53,7 +76,7 @@ export const eventSchema = z
     endTime: isoTime,
     price: z.number().min(0),
     isFree: z.boolean(),
-    imageUrl: z.url().nullable(),
+    imageUrl: imageRef.nullable(),
     posterImageUrl: mediaUrl.nullable(),
     videoUrl: mediaUrl.nullable(),
     sourceUrl: z.url(),

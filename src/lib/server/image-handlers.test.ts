@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { imageUrlFor, isUploadedImageUrl, MAX_IMAGE_BYTES, MAX_IMAGES_PER_CREATOR } from "@/lib/images/image-policy";
 import { GIF_BYTES, JPEG_BYTES, PNG_BYTES, SVG_BYTES, WEBP_BYTES } from "@/lib/images/test-images";
+import { createAdminHandlers } from "./admin-handlers";
 import { createAuthHandlers } from "./auth-handlers";
 import { createCreatorHandlers } from "./creator-handlers";
 import { createImageHandlers } from "./image-handlers";
-import { createTestWorld, TEST_PASSWORD, validEventInput } from "./test-support";
+import { createTestWorld, FULL_CHECKLIST, TEST_PASSWORD, validEventInput } from "./test-support";
 
 /**
  * Pruebas de la subida de imágenes (Etapa 17): quién puede subir, qué formatos
@@ -46,6 +47,7 @@ async function setup() {
   const auth = createAuthHandlers(world.services);
   const images = createImageHandlers(world.services);
   const creator = createCreatorHandlers(world.services);
+  const admin = createAdminHandlers(world.services);
 
   async function login(user: { email: string }): Promise<string> {
     const response = await auth.login(
@@ -58,7 +60,7 @@ async function setup() {
     expect(response.status).toBe(200);
     return (response.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
   }
-  return { world, images, creator, login };
+  return { world, images, creator, admin, login };
 }
 
 describe("POST /api/creator/images", () => {
@@ -201,6 +203,37 @@ describe("evento con imagen subida", () => {
 
     const withWebUrl = await create(validEventInput({ imageUrl: "https://organizador.example.com/foto.jpg" }));
     expect(withWebUrl.status).toBe(201);
+  });
+
+  it("un evento con imagen y afiche subidos se envía a revisión, se aprueba y queda publicado con su imagen", async () => {
+    const { world, images, creator, admin, login } = await setup();
+    const creatorCookie = await login(world.creatorA);
+    const uploaded = (await bodyOf(await images.upload(await uploadRequest({ bytes: JPEG_BYTES }, { cookie: creatorCookie })))).data;
+
+    const json = (cookie: string, path: string, body: unknown) =>
+      new Request(`${ORIGIN}${path}`, {
+        method: "POST",
+        headers: { host: "mozak.test", cookie, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    const created = await creator.create(
+      json(creatorCookie, "/api/creator/events", validEventInput({ imageUrl: uploaded.url, posterImageUrl: uploaded.url })),
+    );
+    expect(created.status).toBe(201);
+    const draft = (await bodyOf(created)).data;
+
+    const submitted = await creator.submit(json(creatorCookie, "/x", { acceptsContentPolicy: true }), draft.id);
+    expect(submitted.status).toBe(200);
+
+    const adminCookie = await login(world.admin);
+    const approved = await admin.approve(json(adminCookie, "/x", { checklist: FULL_CHECKLIST }), draft.id);
+    expect(approved.status).toBe(200);
+    expect((await bodyOf(approved)).data).toMatchObject({
+      status: "PUBLISHED",
+      imageUrl: uploaded.url,
+      posterImageUrl: uploaded.url,
+    });
   });
 
   it("rechaza direcciones que no son una imagen subida ni http(s)", async () => {
