@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 import { LoginForm } from "@/components/panel/LoginForm";
 import { getCurrentUser, homeFor } from "@/lib/server/current-user";
 
@@ -19,10 +20,8 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-gray-50 px-4 py-10 dark:bg-gray-950">
-      <Link href="/" className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50">
-        MOZAK
-      </Link>
+    <main className="flex min-h-[calc(100dvh-var(--bottom-nav-h))] flex-col items-center justify-center gap-6 bg-gray-50 px-4 py-10 dark:bg-gray-950">
+      <Logo size={64} />
       <LoginForm />
       <Link href="/" className="text-sm font-medium text-green-700 hover:text-green-800 dark:text-green-400">
         ← Volver a los eventos

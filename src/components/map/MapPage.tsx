@@ -10,7 +10,7 @@ import dynamic from "next/dynamic";
 const MapExplorer = dynamic(() => import("./MapExplorer"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-dvh items-center justify-center text-sm text-gray-500 dark:text-gray-400">Cargando mapa…</div>
+    <div className="flex h-[calc(100dvh-var(--bottom-nav-h))] items-center justify-center text-sm text-gray-500 dark:text-gray-400">Cargando mapa…</div>
   ),
 });
 

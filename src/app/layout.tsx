@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BottomNav } from "@/components/BottomNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -34,7 +35,13 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Barra inferior del teléfono y del APK (Etapa 17); en pantallas anchas se oculta.
+            El espacio de abajo evita que tape el final de la página. */}
+        <div aria-hidden="true" className="h-[var(--bottom-nav-h)] md:hidden" />
+        <BottomNav />
+      </body>
     </html>
   );
 }

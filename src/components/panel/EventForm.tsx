@@ -8,6 +8,7 @@ import type { LatLng } from "@/lib/geo";
 import type { ApiManagedEvent } from "@/lib/server/serializers";
 import type { Category, Venue } from "@/types";
 import { ApiError, api, messageOf, type ApiIssue } from "./api-client";
+import { ImageUploadField } from "./ImageUploadField";
 import { ErrorBanner, Field, FieldError, cardClasses, inputClasses, labelClasses, primaryButton, secondaryButton } from "./ui";
 
 /** Mapa para marcar el lugar (Etapa 16). Leaflet necesita `window`: se carga solo en el navegador. */
@@ -172,6 +173,9 @@ export function EventForm({ eventId }: EventFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [locating, setLocating] = useState(false);
+  /** Imágenes subiéndose ahora (Etapa 17): mientras haya alguna no se guarda el evento. */
+  const [uploads, setUploads] = useState(0);
+  const trackUpload = (uploading: boolean) => setUploads((count) => Math.max(0, count + (uploading ? 1 : -1)));
   const [locationError, setLocationError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -235,6 +239,9 @@ export function EventForm({ eventId }: EventFormProps) {
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
+    if (uploads > 0) {
+      return; // Se guarda cuando termine de subir la imagen.
+    }
     if (form.venueMode === "new" && !picked) {
       setLocationError("Marca en el mapa dónde será el evento.");
       return;
@@ -394,20 +401,33 @@ export function EventForm({ eventId }: EventFormProps) {
         <Field label="Enlace oficial del evento" htmlFor="ev-source" error={err.sourceUrl} hint="Página donde se informa o se compran las entradas (http:// o https://).">
           <input id="ev-source" type="url" className={inputClasses} value={form.sourceUrl} onChange={(e) => set("sourceUrl", e.target.value)} required />
         </Field>
-        <Field label="Imagen (opcional)" htmlFor="ev-image" error={err.imageUrl} hint="Dirección de una imagen ya publicada en internet.">
-          <input id="ev-image" type="url" className={inputClasses} value={form.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} />
-        </Field>
-        <Field label="Afiche (opcional)" htmlFor="ev-poster" error={err.posterImageUrl}>
-          <input id="ev-poster" type="url" className={inputClasses} value={form.posterImageUrl} onChange={(e) => set("posterImageUrl", e.target.value)} />
-        </Field>
+        <ImageUploadField
+          label="Imagen (opcional)"
+          value={form.imageUrl}
+          onChange={(url) => set("imageUrl", url)}
+          onBusyChange={trackUpload}
+          error={err.imageUrl}
+          hint="Foto horizontal del evento: JPG, PNG o WebP. Se achica sola antes de subirla."
+          disabled={disabled}
+        />
+        <ImageUploadField
+          label="Afiche (opcional)"
+          value={form.posterImageUrl}
+          onChange={(url) => set("posterImageUrl", url)}
+          onBusyChange={trackUpload}
+          error={err.posterImageUrl}
+          hint="Afiche vertical, si tienes uno."
+          disabled={disabled}
+          shape="poster"
+        />
         <Field label="Video promocional (opcional)" htmlFor="ev-video" error={err.videoUrl}>
           <input id="ev-video" type="url" className={inputClasses} value={form.videoUrl} onChange={(e) => set("videoUrl", e.target.value)} />
         </Field>
       </fieldset>
 
       <div className="flex gap-3">
-        <button type="submit" disabled={disabled} className={primaryButton}>
-          {busy ? "Guardando…" : "Guardar borrador"}
+        <button type="submit" disabled={disabled || uploads > 0} className={primaryButton}>
+          {busy ? "Guardando…" : uploads > 0 ? "Subiendo imagen…" : "Guardar borrador"}
         </button>
         <Link href="/creador" className={secondaryButton}>
           Cancelar

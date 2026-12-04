@@ -14,8 +14,9 @@ import type { ApiEvent, ApiEventsMeta } from "@/lib/api";
 import type { EventSort } from "@/lib/schemas";
 import type { Category } from "@/types";
 
-// Eventos por página en el listado (la API admite hasta 100; 12 llena bien la grilla de 2, 3 y 4 columnas).
-const PAGE_SIZE = 12;
+// Eventos por página en el listado (Etapa 17: 4 tarjetas; la API admite hasta 100).
+// En el teléfono se ven una bajo otra; en pantallas anchas, en una fila de 4 (ver EventGrid).
+const PAGE_SIZE = 4;
 
 function HomePageContent() {
   // Permite llegar desde otra página con una búsqueda ya aplicada,
@@ -134,7 +135,7 @@ function HomePageContent() {
     filters.priceFilter !== "all";
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-[calc(100dvh-var(--bottom-nav-h))] bg-gray-50 dark:bg-gray-950">
       <Header searchValue={search} onSearchChange={setSearch} />
       <Hero>
         <SearchBar value={search} onChange={setSearch} size="lg" />

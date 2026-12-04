@@ -1,6 +1,7 @@
 import { hashPassword } from "@/lib/auth/password";
 import { MemoryStore } from "@/lib/repositories/memory-store";
 import { MockEventRepository } from "@/lib/repositories/mock-event-repository";
+import { MockImageRepository } from "@/lib/repositories/mock-image-repository";
 import { MockEventManagementRepository, MockUserRepository } from "@/lib/repositories/mock-management-repository";
 import type { UserRecord } from "@/types";
 import { composeServices, type Services } from "./services";
@@ -37,6 +38,7 @@ export async function createTestWorld(start: Date = new Date("2026-11-23T15:00:0
     events: new MockEventRepository(store),
     management: new MockEventManagementRepository(store),
     users: new MockUserRepository(store),
+    images: new MockImageRepository(store),
     secret: TEST_SECRET,
     now: () => current,
     newId: (prefix) => `${prefix}-test-${++counter}`,

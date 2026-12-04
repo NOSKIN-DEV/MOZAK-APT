@@ -23,7 +23,6 @@ export function EventLocationMap({ latitude, longitude, label, address, commune 
   const delta = 0.01;
   const bbox = `${longitude - delta},${latitude - delta},${longitude + delta},${latitude + delta}`;
   const embedSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&marker=${latitude},${longitude}&layer=mapnik`;
-  const fullMapUrl = `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`;
   const googleMapsUrl = buildGoogleMapsUrl({ latitude, longitude, address, commune });
 
   return (
@@ -36,8 +35,8 @@ export function EventLocationMap({ latitude, longitude, label, address, commune 
           loading="lazy"
         />
       </div>
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
-        {googleMapsUrl && (
+      {googleMapsUrl && (
+        <div className="mt-3">
           <a
             href={googleMapsUrl}
             target="_blank"
@@ -46,16 +45,8 @@ export function EventLocationMap({ latitude, longitude, label, address, commune 
           >
             Abrir en Google Maps
           </a>
-        )}
-        <a
-          href={fullMapUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm text-green-700 hover:underline dark:text-green-400"
-        >
-          Ver mapa más grande
-        </a>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

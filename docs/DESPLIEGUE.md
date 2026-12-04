@@ -113,6 +113,28 @@ La Etapa 15 agrega perfiles de creador y administrador. Para el servidor de prue
 > instancia; en Vercel no se comparte entre instancias, así que protege menos que en un
 > servidor único.
 
+## Etapa 17 — Imágenes subidas y migración 0003 (leer antes de publicar esta etapa)
+
+La Etapa 17 permite que el organizador suba la imagen y el afiche de su evento en vez
+de pegar una dirección web. Las imágenes quedan en la misma base de Neon (tabla
+`event_image`), no en otro servicio.
+
+1. **Aplicar la migración `0003_imagenes_eventos` a Neon** con la cadena **directa**
+   (sin `-pooler`), escrita en la consola y no en un archivo: `npm run db:migrate`.
+   Solo crea una tabla nueva: no cambia los eventos ni las cuentas. Si el código nuevo
+   se publica antes, todo funciona salvo subir y ver imágenes subidas (responden 500).
+2. **No hay variables nuevas** en Vercel.
+3. Límites (ver `src/lib/images/image-policy.ts`): JPEG, PNG o WebP; hasta 1,5 MB por
+   imagen (el navegador las reduce antes a 1600 px por lado); hasta 60 imágenes por
+   organizador, para cuidar el 1 GB del plan gratuito de Neon.
+
+> **Revisión:** el administrador ve las imágenes en la revisión antes de publicar el
+> evento. Las imágenes de un borrador se pueden abrir con su dirección exacta, que es
+> aleatoria y no se puede adivinar; no aparecen en ningún listado.
+>
+> **Limitación:** si el organizador cambia o quita una imagen, la anterior queda guardada
+> (no se borra sola). Ocupa espacio, pero el límite de 60 por organizador lo acota.
+
 ## Verificación (Parte C)
 
 Con la dirección pública (`https://<proyecto>.vercel.app`):

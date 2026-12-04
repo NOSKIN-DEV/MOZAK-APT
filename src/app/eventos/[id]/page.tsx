@@ -57,7 +57,7 @@ export default function EventDetailPage() {
   }, [event]);
 
   return (
-    <div className="relative isolate min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="relative isolate min-h-[calc(100dvh-var(--bottom-nav-h))] bg-gray-50 dark:bg-gray-950">
       {status === "found" && event && <EventPosterBackdrop posterImageUrl={event.posterImageUrl} />}
       <Header searchValue={headerSearch} onSearchChange={setHeaderSearch} onSearchSubmit={handleSearchSubmit} />
 

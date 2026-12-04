@@ -1,6 +1,7 @@
 "use client";
 
 import { MAX_TEXT_LENGTH } from "@/lib/sanitize";
+import { SearchIcon } from "./icons";
 
 interface SearchBarProps {
   value: string;
@@ -33,9 +34,7 @@ export function SearchBar({ value, onChange, size = "lg", onSubmit }: SearchBarP
       className="w-full"
     >
       <div className="flex items-center gap-2 rounded-full border border-gray-300 bg-white px-4 shadow-sm focus-within:border-green-600 dark:border-gray-700 dark:bg-gray-800 dark:focus-within:border-green-500">
-        <span aria-hidden className="text-gray-400">
-          🔍
-        </span>
+        <SearchIcon size={isLarge ? 20 : 18} className="shrink-0 text-gray-400 dark:text-gray-500" />
         <input
           type="search"
           value={value}

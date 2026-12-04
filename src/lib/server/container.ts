@@ -2,6 +2,7 @@ import { buildDemoUsers, demoUsersEnabled, DEMO_USER_DEFINITIONS } from "@/lib/a
 import { resolveSessionSecret } from "@/lib/auth/session";
 import { getSharedMemoryStore } from "@/lib/repositories/memory-store";
 import { MockEventRepository } from "@/lib/repositories/mock-event-repository";
+import { MockImageRepository } from "@/lib/repositories/mock-image-repository";
 import { MockEventManagementRepository, MockUserRepository } from "@/lib/repositories/mock-management-repository";
 import { resolveDataSource, type DataSource } from "@/lib/repositories/factory";
 import { composeServices, type Services } from "./services";
@@ -24,18 +25,25 @@ export async function createServices(source: DataSource = resolveDataSource()): 
     if (!process.env.DATABASE_URL) {
       throw new Error('DATA_SOURCE="postgres" requiere definir DATABASE_URL (ver .env.example).');
     }
-    const [{ PostgresEventRepository }, { PostgresEventManagementRepository }, { PostgresUserRepository }, { getPrisma }] =
-      await Promise.all([
-        import("@/lib/repositories/postgres-event-repository"),
-        import("@/lib/repositories/postgres-management-repository"),
-        import("@/lib/repositories/postgres-user-repository"),
-        import("@/lib/db/prisma"),
-      ]);
+    const [
+      { PostgresEventRepository },
+      { PostgresEventManagementRepository },
+      { PostgresUserRepository },
+      { PostgresImageRepository },
+      { getPrisma },
+    ] = await Promise.all([
+      import("@/lib/repositories/postgres-event-repository"),
+      import("@/lib/repositories/postgres-management-repository"),
+      import("@/lib/repositories/postgres-user-repository"),
+      import("@/lib/repositories/postgres-image-repository"),
+      import("@/lib/db/prisma"),
+    ]);
     const prisma = getPrisma();
     return composeServices({
       events: new PostgresEventRepository(prisma),
       management: new PostgresEventManagementRepository(prisma),
       users: new PostgresUserRepository(prisma),
+      images: new PostgresImageRepository(prisma),
       secret,
     });
   }
@@ -48,6 +56,7 @@ export async function createServices(source: DataSource = resolveDataSource()): 
     events: new MockEventRepository(store),
     management: new MockEventManagementRepository(store),
     users: new MockUserRepository(store),
+    images: new MockImageRepository(store),
     secret,
   });
 }
