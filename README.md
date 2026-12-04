@@ -427,6 +427,8 @@ Cuentas de demostración (solo uso local): `admin@mozak.demo` y `organizador@moz
 
 - 🟡 **Etapa 16** — Mapa de eventos cercanos y ubicación marcada en el mapa (HU-31 y HU-32, pedido del usuario del 28-11-2026; rama `feature/mapa-eventos`; **verificación parcial el 28-11-2026**: lint, pruebas, build y la vista en el navegador; falta lo que usa la ubicación del usuario y la prueba manual del formulario del creador). Vista `/mapa` con un punto por lugar, la ubicación del usuario y una ficha al tocar un punto; el creador marca el lugar tocando un mapa en vez de escribir latitud y longitud. Leaflet + OpenStreetMap, sin clave. Detalle en `docs/MAPA.md`.
 
+- 🟡 **Etapa 17** — Ajustes de la versión móvil y subida de imágenes (pedido del usuario del 04-12-2026; rama `feature/ui-movil`; **sin verificar**). Barra inferior al estilo de Instagram con íconos de contorno (Inicio, Mapa y tema) en el teléfono y el APK; arriba quedan logo, búsqueda e «Ingresar»; íconos de contorno para el tema y la búsqueda; 4 tarjetas por página; sin el enlace «Ver mapa más grande»; el organizador **sube** la imagen y el afiche desde su teléfono o PC (se achican en el navegador, se valida el tipo real por los primeros bytes y se guardan en PostgreSQL, migración `0003_imagenes_eventos`); el administrador ve las imágenes al revisar. Logo «MZK» pendiente de elegir entre tres opciones. Despliegue: `docs/DESPLIEGUE.md`, sección Etapa 17.
+
 ## Integrantes y roles
 
 El equipo es de **una persona**.

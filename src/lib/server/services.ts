@@ -2,6 +2,7 @@ import { AuthService } from "@/lib/auth/auth-service";
 import { LoginThrottle } from "@/lib/auth/login-throttle";
 import { EventWorkflowService } from "@/lib/moderation/workflow";
 import type { EventRepository } from "@/lib/repositories/event-repository";
+import type { ImageRepository } from "@/lib/repositories/image-repository";
 import type { EventManagementRepository, UserRepository } from "@/lib/repositories/management-repository";
 
 /** Todo lo que necesitan las rutas de la API de la Etapa 15, ya conectado entre sí. */
@@ -10,6 +11,8 @@ export interface Services {
   events: EventRepository;
   management: EventManagementRepository;
   users: UserRepository;
+  /** Imágenes que suben los organizadores (Etapa 17). */
+  images: ImageRepository;
   workflow: EventWorkflowService;
   auth: AuthService;
   throttle: LoginThrottle;
@@ -19,6 +22,7 @@ export interface ServiceParts {
   events: EventRepository;
   management: EventManagementRepository;
   users: UserRepository;
+  images: ImageRepository;
   /** Secreto de firma de las sesiones. */
   secret: string;
   now?: () => Date;
@@ -32,6 +36,7 @@ export function composeServices(parts: ServiceParts): Services {
     events: parts.events,
     management: parts.management,
     users: parts.users,
+    images: parts.images,
     workflow: new EventWorkflowService({
       catalog: parts.events,
       events: parts.management,

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { UserIcon } from "./icons";
+import { Logo } from "./Logo";
 import { SearchBar } from "./SearchBar";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -11,48 +13,47 @@ interface HeaderProps {
   onSearchSubmit?: (value: string) => void;
 }
 
+/**
+ * Barra superior (Etapa 17).
+ *
+ * - Teléfono y APK (menos de 768 px): solo logo, búsqueda e «Ingresar». Inicio,
+ *   Mapa y el cambio de tema están en la barra inferior (BottomNav).
+ * - Pantallas más anchas: además los enlaces Inicio y Mapa y el botón de tema,
+ *   porque ahí no se muestra la barra inferior.
+ *
+ * «Ingresar» lleva a /ingresar, que redirige al panel si ya hay sesión.
+ */
 export function Header({ searchValue, onSearchChange, onSearchSubmit }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-10 border-b border-gray-200 bg-white/90 backdrop-blur dark:border-gray-800 dark:bg-gray-900/90">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="text-lg font-bold tracking-tight text-gray-900 dark:text-gray-50">
-            MOZAK
+    <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/90 backdrop-blur dark:border-gray-800 dark:bg-gray-900/90">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 md:gap-5 md:py-3">
+        <Logo size={36} />
+
+        <nav aria-label="Secciones" className="hidden shrink-0 gap-4 text-sm font-medium text-gray-600 dark:text-gray-300 md:flex">
+          <Link href="/" className="hover:text-gray-900 dark:hover:text-gray-50">
+            Inicio
           </Link>
-          <div className="flex items-center gap-3 sm:hidden">
-            <nav className="flex gap-3 text-sm font-medium text-gray-600 dark:text-gray-300">
-              <Link href="/" className="hover:text-gray-900 dark:hover:text-gray-50">
-                Inicio
-              </Link>
-              <Link href="/mapa" className="hover:text-gray-900 dark:hover:text-gray-50">
-                Mapa
-              </Link>
-            </nav>
-            <Link href="/ingresar" className="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-50">
-              Organizadores
-            </Link>
-            <ThemeToggle />
-          </div>
+          <Link href="/mapa" className="hover:text-gray-900 dark:hover:text-gray-50">
+            Mapa
+          </Link>
+        </nav>
+
+        <div className="min-w-0 flex-1 md:ml-auto md:max-w-sm">
+          <SearchBar size="sm" value={searchValue} onChange={onSearchChange} onSubmit={onSearchSubmit} />
         </div>
 
-        <div className="flex items-center gap-4 sm:flex-1 sm:justify-end">
-          <nav className="hidden shrink-0 gap-4 text-sm font-medium text-gray-600 dark:text-gray-300 sm:flex">
-            <Link href="/" className="hover:text-gray-900 dark:hover:text-gray-50">
-              Inicio
-            </Link>
-            <Link href="/mapa" className="hover:text-gray-900 dark:hover:text-gray-50">
-              Mapa
-            </Link>
-          </nav>
-          <Link href="/ingresar" className="hidden shrink-0 text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-50 sm:block">
-            Organizadores
-          </Link>
-          <div className="w-full sm:max-w-xs">
-            <SearchBar size="sm" value={searchValue} onChange={onSearchChange} onSubmit={onSearchSubmit} />
-          </div>
-          <div className="hidden sm:block">
-            <ThemeToggle />
-          </div>
+        <Link
+          href="/ingresar"
+          aria-label="Ingresar"
+          title="Ingresar"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-gray-800 hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800 sm:px-3"
+        >
+          <UserIcon size={22} />
+          <span className="hidden sm:inline">Ingresar</span>
+        </Link>
+
+        <div className="hidden md:block">
+          <ThemeToggle />
         </div>
       </div>
     </header>

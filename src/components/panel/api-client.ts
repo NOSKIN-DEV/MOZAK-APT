@@ -16,6 +16,17 @@ export class ApiError extends Error {
   }
 }
 
+/** Lee la respuesta JSON de la API; lanza ApiError si no es exitosa. */
+async function readResponse<T>(response: Response): Promise<T> {
+  const payload = (await response.json().catch(() => null)) as
+    | { error?: string; code?: string; issues?: ApiIssue[] }
+    | null;
+  if (!response.ok) {
+    throw new ApiError(response.status, payload?.error ?? "Ocurrió un error inesperado. Intenta de nuevo.", payload?.code, payload?.issues ?? []);
+  }
+  return payload as T;
+}
+
 /** Llama a la API interna con la cookie de sesión y cuerpo JSON; lanza ApiError si la respuesta no es exitosa. */
 export async function api<T>(url: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   const hasBody = options.body !== undefined;
@@ -25,13 +36,24 @@ export async function api<T>(url: string, options: { method?: string; body?: unk
     body: hasBody ? JSON.stringify(options.body) : undefined,
     credentials: "same-origin",
   });
-  const payload = (await response.json().catch(() => null)) as
-    | { error?: string; code?: string; issues?: ApiIssue[] }
-    | null;
-  if (!response.ok) {
-    throw new ApiError(response.status, payload?.error ?? "Ocurrió un error inesperado. Intenta de nuevo.", payload?.code, payload?.issues ?? []);
-  }
-  return payload as T;
+  return readResponse<T>(response);
+}
+
+export interface UploadedImage {
+  id: string;
+  /** Dirección interna (/api/images/img-…) que se guarda en el evento. */
+  url: string;
+}
+
+/** Sube una imagen ya preparada (ver prepare-image.ts) para un evento del creador (Etapa 17). */
+export async function uploadImage(image: Blob): Promise<UploadedImage> {
+  const extension = image.type === "image/webp" ? "webp" : image.type === "image/png" ? "png" : "jpg";
+  const form = new FormData();
+  form.append("file", image, `imagen.${extension}`);
+  // Sin Content-Type a mano: el navegador lo arma con el separador del formulario.
+  const response = await fetch("/api/creator/images", { method: "POST", body: form, credentials: "same-origin" });
+  const body = await readResponse<{ data: UploadedImage }>(response);
+  return body.data;
 }
 
 export function messageOf(error: unknown): string {

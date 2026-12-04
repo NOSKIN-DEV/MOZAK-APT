@@ -41,6 +41,25 @@ function ExternalLink({ href }: { href: string }) {
 }
 
 /**
+ * Imagen o afiche que el administrador debe mirar antes de aprobar (Etapa 17):
+ * se muestra la imagen misma, no solo su dirección, porque la norma también
+ * se aplica a lo que muestran las fotos. Las direcciones web externas siguen
+ * mostrándose completas, como los demás enlaces.
+ */
+function ImageToReview({ src, label }: { src: string; label: string }) {
+  const isUploaded = src.startsWith("/api/images/");
+  return (
+    <div className="mt-1 flex flex-col gap-1">
+      <a href={src} target="_blank" rel="noopener noreferrer nofollow" className="w-fit">
+        {/* eslint-disable-next-line @next/next/no-img-element -- vista previa para la revisión, sin optimizar */}
+        <img src={src} alt={`${label} del evento`} className="max-h-60 max-w-full rounded-md border border-gray-200 object-contain dark:border-gray-700" />
+      </a>
+      {isUploaded ? <span className="text-xs text-gray-500">Subida por el organizador</span> : <ExternalLink href={src} />}
+    </div>
+  );
+}
+
+/**
  * Revisión de un evento por un administrador: datos, alertas automáticas (solo
  * orientativas), lista de condiciones de la norma y decisión. La aprobación
  * exige las tres condiciones confirmadas; el servidor lo vuelve a comprobar.
@@ -127,8 +146,8 @@ export function ReviewPanel({ eventId, policy, onChanged, onClose, onUnauthentic
         <div><dt className="text-xs text-gray-500">Lugar</dt><dd>{event.venue.name}, {event.venue.address}, {event.venue.commune}</dd></div>
         <div><dt className="text-xs text-gray-500">Precio</dt><dd>{formatPrice(event.price, event.isFree)}</dd></div>
         <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Enlace oficial</dt><dd><ExternalLink href={event.sourceUrl} /></dd></div>
-        {event.imageUrl && <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Imagen</dt><dd><ExternalLink href={event.imageUrl} /></dd></div>}
-        {event.posterImageUrl && <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Afiche</dt><dd><ExternalLink href={event.posterImageUrl} /></dd></div>}
+        {event.imageUrl && <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Imagen</dt><dd><ImageToReview src={event.imageUrl} label="Imagen" /></dd></div>}
+        {event.posterImageUrl && <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Afiche</dt><dd><ImageToReview src={event.posterImageUrl} label="Afiche" /></dd></div>}
         {event.videoUrl && <div className="sm:col-span-2"><dt className="text-xs text-gray-500">Video</dt><dd><ExternalLink href={event.videoUrl} /></dd></div>}
         <div><dt className="text-xs text-gray-500">Enviado a revisión</dt><dd>{formatMoment(event.submittedAt)}</dd></div>
         <div><dt className="text-xs text-gray-500">Declaración de política del creador</dt><dd>{event.contentPolicyAcceptedAt ? formatMoment(event.contentPolicyAcceptedAt) : "—"}</dd></div>

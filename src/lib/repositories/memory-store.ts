@@ -2,6 +2,7 @@ import { categories, events, sources, venues } from "@/data";
 import { ORGANIZER_SOURCE } from "@/lib/moderation/organizer-source";
 import type { Category, Event, EventStatus, Source, UserRecord, Venue } from "@/types";
 import type { EventWithRelations } from "./event-repository";
+import type { StoredImage } from "./image-repository";
 import type { ManagedEvent, ModerationReviewRecord } from "./management-repository";
 
 /** Evento guardado en memoria: contenido + datos del flujo de moderación. */
@@ -32,6 +33,8 @@ export class MemoryStore {
   events: StoredEvent[] = [];
   users: UserRecord[] = [];
   reviews: ModerationReviewRecord[] = [];
+  /** Imágenes subidas por organizadores (Etapa 17). En memoria: se pierden al reiniciar. */
+  images: StoredImage[] = [];
 
   /** Almacén nuevo con una copia de los datos de demostración. */
   static seeded(now: Date = new Date()): MemoryStore {

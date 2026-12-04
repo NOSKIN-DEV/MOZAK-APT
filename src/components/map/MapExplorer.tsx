@@ -7,6 +7,7 @@ import type { ApiEvent } from "@/lib/api";
 import { formatEventDate, formatPrice } from "@/lib/format";
 import { distanceKm, formatDistance, groupByPlace, nearestGroup, type LatLng, type PlaceGroup } from "@/lib/geo";
 import { buildGoogleMapsUrl } from "@/lib/maps";
+import { Logo } from "@/components/Logo";
 import type { MapFocus } from "./EventsMap";
 
 const EventsMap = dynamic(() => import("./EventsMap"), {
@@ -145,15 +146,13 @@ export default function MapExplorer() {
   const notice = error ?? (locationStatus === "ok" ? null : LOCATION_MESSAGES[locationStatus]);
 
   return (
-    <div className="flex h-dvh flex-col bg-gray-50 dark:bg-gray-950">
+    <div className="flex h-[calc(100dvh-var(--bottom-nav-h))] flex-col bg-gray-50 dark:bg-gray-950">
       <header className="flex items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
-        <Link href="/" className="text-lg font-bold tracking-tight text-gray-900 dark:text-gray-50">
-          MOZAK
-        </Link>
+        <Logo size={32} />
         <p className="min-w-0 flex-1 truncate text-center text-sm text-gray-600 dark:text-gray-400" aria-live="polite">
           {summary}
         </p>
-        <Link href="/" className="shrink-0 text-sm font-medium text-green-700 hover:text-green-800 dark:text-green-400">
+        <Link href="/" className="hidden shrink-0 text-sm font-medium text-green-700 hover:text-green-800 dark:text-green-400 md:inline">
           Ver lista
         </Link>
       </header>

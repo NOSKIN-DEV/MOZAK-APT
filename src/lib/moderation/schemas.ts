@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CATEGORY_ID_PATTERN, COMMUNE_PATTERN } from "@/lib/schemas";
 import { codePointLength } from "@/lib/sanitize";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/auth/password";
+import { isUploadedImageUrl } from "@/lib/images/image-policy";
 import { REJECTION_REASONS, type RejectionReason } from "./content-policy";
 
 /**
@@ -79,6 +80,25 @@ const optionalHttpUrl = z
   .transform((value) => (value == null || value.trim() === "" ? null : value.trim()))
   .pipe(httpUrl.nullable());
 
+/**
+ * Imagen o afiche (Etapa 17): una imagen subida a la app (/api/images/img-…) o,
+ * como antes, una dirección web http(s). Vacío o ausente se guarda como null.
+ */
+const optionalImageRef = z
+  .string()
+  .nullish()
+  .transform((value) => (value == null || value.trim() === "" ? null : value.trim()))
+  .pipe(
+    z
+      .string()
+      .max(2000, "La dirección de la imagen no puede superar 2000 caracteres")
+      .refine(
+        (value) => isUploadedImageUrl(value) || isHttpUrl(value),
+        "La imagen debe ser una imagen subida a MOZAK o una dirección web que empiece con http:// o https://",
+      )
+      .nullable(),
+  );
+
 const isoDate = z.iso.date("Fecha inválida, formato esperado AAAA-MM-DD");
 const isoTime = z.string({ error: "Hora obligatoria" }).regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora inválida, formato esperado HH:mm");
 
@@ -113,8 +133,8 @@ export const creatorEventInputSchema = z
     endTime: isoTime,
     price: z.number({ error: "El precio debe ser un número" }).int("El precio debe ser un número entero (pesos chilenos)").min(0).max(100_000_000),
     isFree: z.boolean({ error: "Indica si el evento es gratuito" }),
-    imageUrl: optionalHttpUrl,
-    posterImageUrl: optionalHttpUrl,
+    imageUrl: optionalImageRef,
+    posterImageUrl: optionalImageRef,
     videoUrl: optionalHttpUrl,
     sourceUrl: requiredHttpUrl,
   })

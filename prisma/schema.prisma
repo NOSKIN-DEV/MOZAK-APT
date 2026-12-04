@@ -71,8 +71,29 @@ model User {
 
   events  Event[]
   reviews ModerationReview[]
+  images  EventImage[]
 
   @@map("app_user")
+}
+
+/// Imagen subida por un organizador (Etapa 17). Se sirve en /api/images/<id> y el
+/// evento guarda esa dirección en image_url o poster_image_url. El tipo se valida
+/// por los primeros bytes antes de guardar (src/lib/images/image-policy.ts).
+model EventImage {
+  /// "img-" + 32 caracteres hexadecimales aleatorios (no se puede adivinar).
+  id          String   @id
+  ownerId     String   @map("owner_id")
+  /// image/jpeg, image/png o image/webp (restricción CHECK en la migración).
+  contentType String   @map("content_type")
+  /// Hasta 1,5 MB (restricción CHECK en la migración).
+  byteSize    Int      @map("byte_size")
+  data        Bytes
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId], map: "event_image_owner_idx")
+  @@map("event_image")
 }
 
 /// Decisión de un administrador sobre un evento (auditoría). Solo se agregan filas, no se editan.
